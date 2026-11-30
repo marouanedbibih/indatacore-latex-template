@@ -1,0 +1,42 @@
+% =============================================================================
+%  2. Objectives and Scope
+% =============================================================================
+\section{Objectives and Scope}\label{sec:objectives}
+
+\subsection{Objectives}
+
+The procedure aims to:
+
+\begin{enumerate}
+  \item guarantee that the data of every stateful application can be recovered within the RPO and RTO defined in Table~\ref{tab:key-figures};
+  \item provide a single, repeatable method for operators, whatever the application;
+  \item make each operation auditable (who, when, which backup, which result);
+  \item keep backup data encrypted and isolated from the production cluster.
+\end{enumerate}
+
+\subsection{In scope}
+
+\begin{itemize}
+  \item Kubernetes clusters version 1.28 or later with a CSI driver that supports snapshots;
+  \item namespaced resources (Deployments, StatefulSets, Services, ConfigMaps, Secrets, PVCs) and the PersistentVolumes they use;
+  \item backup storage on an S3-compatible bucket, here a MinIO instance outside the cluster.
+\end{itemize}
+
+\subsection{Out of scope}
+
+\begin{itemize}
+  \item backup of the control plane (etcd), covered by document \texttt{IDC-SOP-K8S-0011};
+  \item application-level logical backups (for example \code{pg_dump}) other than the pre-backup hooks described in Section~\ref{sec:backup-config};
+  \item restoration of a whole cluster after a disaster, covered by the Disaster Recovery Plan.
+\end{itemize}
+
+\subsection{Audience}
+
+\idctablecaption{Roles and responsibilities}{tab:roles}
+\begin{idctable}{colspec={X[1,l] X[3,l]}}
+  Role                 & Responsibility \\
+  Platform engineer    & Operates Velero, manages schedules, runs the quarterly restoration test \\
+  Application owner    & Defines the tier of the application, approves restorations of production data \\
+  Security officer     & Reviews access to the bucket and the encryption keys \\
+  On-call engineer     & Executes on-demand backups and restorations during incidents \\
+\end{idctable}

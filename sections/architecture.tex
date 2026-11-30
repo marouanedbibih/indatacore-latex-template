@@ -1,0 +1,66 @@
+% =============================================================================
+%  3. Infrastructure Architecture  (TikZ diagram, table, screenshot placeholder)
+% =============================================================================
+\section{Infrastructure Architecture}\label{sec:architecture}
+
+\subsection{Overview}
+
+Velero runs in its own namespace and talks to the Kubernetes API. When a backup
+is requested it stores the object manifests in the S3 bucket and asks the CSI
+driver to create a \code{VolumeSnapshot} of every PVC attached to the selected
+workloads. The snapshot data is then moved to the bucket by the Velero data
+mover, so that the backup survives the loss of the storage backend of the cluster.
+
+\begin{idcdiagram}{Backup data flow between the cluster and the object store}{fig:architecture}
+\begin{tikzpicture}[node distance=11mm and 17mm]
+  % ---- Cluster -------------------------------------------------------------
+  \node[idc accent] (velero) {Velero server\\\tiny deployment};
+  \node[idc box, below=of velero]  (api)   {Kubernetes API\\\tiny kube-apiserver};
+  \node[idc box, right=of velero]  (csi)   {CSI driver\\\tiny snapshot controller};
+  \node[idc store, below=of csi]   (pv)    {PersistentVolumes\\\tiny application data};
+  \node[idc box, left=of velero]   (sched) {Schedules\\\tiny CRDs};
+  \begin{scope}[on background layer]
+    \node[idc group, fit=(sched)(velero)(api)(csi)(pv)] (cluster) {};
+  \end{scope}
+  \node[idc group title, anchor=south west] at (cluster.north west) {KUBERNETES CLUSTER (production)};
+  % ---- Outside ---------------------------------------------------------------
+  \node[idc ok, right=26mm of csi] (s3) {S3 bucket\\\tiny MinIO, versioned};
+  \node[idc alert, below=of s3]    (kms) {Encryption key\\\tiny external KMS};
+  % ---- Flows -------------------------------------------------------------------
+  \draw[idc arrow] (sched) -- node[idc label, above] {triggers} (velero);
+  \draw[idc arrow] (velero) -- node[idc label, right] {reads objects} (api);
+  \draw[idc arrow] (velero) -- node[idc label, above] {snapshot} (csi);
+  \draw[idc arrow] (csi) -- node[idc label, right] {snapshots} (pv);
+  \draw[idc flow]  (velero.north) -- ++(0,10mm) -| node[idc label, above, pos=0.25] {manifests + volume data (HTTPS)} (s3.north);
+  \draw[idc dashed] (s3) -- node[idc label, right] {SSE} (kms);
+\end{tikzpicture}
+\end{idcdiagram}
+
+\subsection{Components}
+
+\idctablecaption{Components of the backup solution}{tab:components}
+\begin{idctable}{colspec={X[1.2,l] X[1,c] X[3,l]}}
+  Component             & Version  & Role \\
+  Velero                & 1.14     & Backup and restore controller, CLI \code{velero} \\
+  velero-plugin-for-aws & 1.10     & S3 object store plugin (also used for MinIO) \\
+  CSI snapshot controller & 8.0    & Creates and deletes \code{VolumeSnapshot} objects \\
+  MinIO                 & 2024-09  & S3-compatible target, versioning and object lock enabled \\
+  Prometheus + Alertmanager & --   & Metrics \code{velero_backup_*} and alerting \\
+\end{idctable}
+
+\subsection{Network flows}
+
+\idctablecaption{Network flows required by the backup service}{tab:flows}
+\begin{idctable}{colspec={X[1,l] X[1,l] X[1,c] X[2,l]}}
+  Source           & Destination        & Port     & Purpose \\
+  Velero pod       & S3 endpoint        & 443/TCP  & Upload and download of backups \\
+  Velero pod       & Kubernetes API     & 6443/TCP & Read and restore cluster objects \\
+  Prometheus       & Velero pod         & 8085/TCP & Metrics scraping \\
+\end{idctable}
+
+\subsection{Reference screenshot}
+
+Figure~\ref{fig:shot-velero} shows the expected state of the Velero namespace
+after a successful installation (placeholder image in this template).
+
+\idcscreenshot{assets/images/placeholder-screenshot.png}{Velero namespace after installation (placeholder)}{fig:shot-velero}

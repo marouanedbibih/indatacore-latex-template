@@ -1,0 +1,32 @@
+% =============================================================================
+%  main.tex -- entry point of the document
+%  Build:  make pdf        (XeLaTeX, no shell-escape, run from this directory)
+%  1. Edit config/metadata.tex        (title, client, version, options...)
+%  2. Write your content in sections/ (one file per chapter)
+%  3. List the sections below
+% =============================================================================
+\documentclass{indatacore}   % options: english | french, systemfonts
+
+\input{config/metadata}      % all document metadata and options
+
+\begin{document}
+
+\idcFrontMatter              % cover, approval, revisions, TOC/LOF/LOT (per metadata)
+
+\input{sections/executive-summary}
+\input{sections/objectives-scope}
+\input{sections/architecture}
+\input{sections/prerequisites}
+\input{sections/backup-configuration}
+\input{sections/backup-execution}
+\input{sections/restoration}
+\input{sections/verification}
+\input{sections/troubleshooting}
+\input{sections/security}
+\input{sections/conclusion}
+\input{sections/references}
+
+\idcIfEnabled{glossary}{\input{sections/glossary}}
+\input{sections/appendices}
+
+\end{document}

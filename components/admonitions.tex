@@ -1,0 +1,33 @@
+% =============================================================================
+%  components/admonitions.tex -- notes, tips, warnings, critical alerts
+% -----------------------------------------------------------------------------
+%      \begin{idcnote}     ... \end{idcnote}
+%      \begin{idctip}      ... \end{idctip}
+%      \begin{idcwarning}  ... \end{idcwarning}
+%      \begin{idccritical} ... \end{idccritical}
+%  Optional argument replaces the label:  \begin{idcwarning}[Data loss risk]
+%  Colours come from config/colors.tex (derived from the reference palette).
+% =============================================================================
+
+\tcbset{
+  idc admon/.style = {
+    enhanced, breakable, frame hidden, arc=0pt, outer arc=0pt, boxrule=0pt,
+    left=9pt, right=9pt, top=5pt, bottom=5pt,
+    before skip=8pt, after skip=11pt,
+    fonttitle=\sffamily\bfseries\fontsize{8}{10}\selectfont,
+    attach title to upper={\par\vspace{2pt}},
+    colbacktitle=white,
+  },
+}
+\NewTColorBox{idcnote}{ O{\idcT{note}} }{idc admon,
+  colback=idcNoteBg, coltitle=idcNoteBar, borderline west={3pt}{0pt}{idcNoteBar},
+  title={\MakeUppercase{#1}}}
+\NewTColorBox{idctip}{ O{\idcT{tip}} }{idc admon,
+  colback=idcTipBg, coltitle=idcTipBar, borderline west={3pt}{0pt}{idcTipBar},
+  title={\MakeUppercase{#1}}}
+\NewTColorBox{idcwarning}{ O{\idcT{warning}} }{idc admon,
+  colback=idcWarnBg, coltitle=idcText, borderline west={3pt}{0pt}{idcWarnBar},
+  title={\MakeUppercase{#1}}}
+\NewTColorBox{idccritical}{ O{\idcT{critical}} }{idc admon,
+  colback=idcCritBg, coltitle=idcCritBar, borderline west={3pt}{0pt}{idcCritBar},
+  title={\MakeUppercase{#1}}}

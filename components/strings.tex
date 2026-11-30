@@ -1,0 +1,92 @@
+% =============================================================================
+%  components/strings.tex -- every label printed by the template, in EN and FR
+% -----------------------------------------------------------------------------
+%  \idcT{key} returns the string for the active language (key `language').
+%  Override one string from a document:
+%      \idcsetstring{english}{note}{Remark}
+%      \idcsetstring{french}{note}{Remarque}
+%  Avoid : ; ! ? inside French strings (typeset them next to the macro instead).
+% =============================================================================
+
+\newcommand{\idc@defstr}[3]{\csdef{idc@str@english@#1}{#2}\csdef{idc@str@french@#1}{#3}}
+\newcommand{\idcsetstring}[3]{\csdef{idc@str@#1@#2}{#3}}
+\newcommand{\idcT}[1]{%
+  \ifcsname idc@str@\idc@lang @#1\endcsname
+    \csname idc@str@\idc@lang @#1\endcsname
+  \else
+    \ClassWarning{indatacore}{Unknown string key `#1'}\textbf{??#1??}%
+  \fi}
+
+% ---- Document control fields ----------------------------------------------------
+\idc@defstr{field}         {Field}                   {Champ}
+\idc@defstr{value}         {Value}                   {Valeur}
+\idc@defstr{title}         {Title}                   {Titre}
+\idc@defstr{subtitle}      {Subtitle}                {Sous-titre}
+\idc@defstr{reference}     {Reference}               {Référence}
+\idc@defstr{version}       {Version}                 {Version}
+\idc@defstr{date}          {Date}                    {Date}
+\idc@defstr{created}       {Created}                 {Date de création}
+\idc@defstr{updated}       {Last update}             {Dernière mise à jour}
+\idc@defstr{status}        {Status}                  {Statut}
+\idc@defstr{classification}{Classification}          {Classification}
+\idc@defstr{recipients}    {Recipients}              {Destinataires}
+\idc@defstr{author}        {Author}                  {Auteur}
+\idc@defstr{contact}       {Contact}                 {Contact}
+\idc@defstr{department}    {Department}              {Département}
+\idc@defstr{client}        {Client}                  {Client}
+\idc@defstr{project}       {Project}                 {Projet}
+\idc@defstr{doctype}       {Document type}           {Type de document}
+\idc@defstr{reviewer}      {Reviewer}                {Vérificateur}
+\idc@defstr{approver}      {Approver}                {Approbateur}
+
+% ---- Confidentiality levels -------------------------------------------------------
+\idc@defstr{conf@public}      {Public}               {Public}
+\idc@defstr{conf@internal}    {Internal}             {Interne}
+\idc@defstr{conf@confidential}{Confidential}         {Confidentiel}
+\idc@defstr{conf@restricted}  {Restricted}           {Restreint}
+\idc@defstr{confstatementtitle}{Confidentiality statement}{Mention de confidentialité}
+\idc@defstr{confstatement}
+  {This document contains information that is the property of \idcCompanyName{}. It is intended solely for the recipients listed in the document control table. Any disclosure, copy or distribution without the prior written authorisation of \idcCompanyName{} is prohibited.}
+  {Ce document contient des informations appartenant à \idcCompanyName{}. Il est destiné exclusivement aux destinataires mentionnés dans le tableau de contrôle du document. Toute divulgation, copie ou diffusion sans l'autorisation écrite préalable de \idcCompanyName{} est interdite.}
+
+% ---- Governance blocks -------------------------------------------------------------
+\idc@defstr{signatures}    {Review and approval}     {Signatures}
+\idc@defstr{signaturesintro}
+  {This document must be reviewed and approved by the parties listed below before it is put into effect.}
+  {Le présent document doit être validé par les parties ci-dessous avant toute mise en œuvre.}
+\idc@defstr{role}          {Role}                    {Rôle}
+\idc@defstr{name}          {Name}                    {Nom et prénom}
+\idc@defstr{entity}        {Entity}                  {Entité}
+\idc@defstr{signature}     {Signature}               {Signature}
+\idc@defstr{revisions}     {Revision history}        {Historique des évolutions}
+\idc@defstr{chapters}      {Sections}                {Chapitres}
+\idc@defstr{changes}       {Changes}                 {Modifications}
+\idc@defstr{toc}           {Contents}                {Sommaire}
+\idc@defstr{lof}           {List of figures}         {Liste des figures}
+\idc@defstr{lot}           {List of tables}          {Liste des tableaux}
+\idc@defstr{glossary}      {Glossary and abbreviations}{Glossaire et acronymes}
+\idc@defstr{acronym}       {Term}                    {Terme}
+\idc@defstr{definition}    {Definition}              {Définition}
+\idc@defstr{references}    {Reference documents}     {Documents de référence}
+\idc@defstr{refid}         {Ref.}                    {Réf.}
+\idc@defstr{docname}       {Document}                {Document}
+\idc@defstr{source}        {Source}                  {Source}
+\idc@defstr{appendix}      {Appendix}                {Annexe}
+\idc@defstr{appendices}    {Appendices}              {Annexes}
+
+% ---- Technical components ------------------------------------------------------------
+\idc@defstr{note}          {Note}                    {Note}
+\idc@defstr{tip}           {Tip}                     {Astuce}
+\idc@defstr{warning}       {Warning}                 {Attention}
+\idc@defstr{critical}      {Critical}                {Critique}
+\idc@defstr{prerequisites} {Prerequisites}           {Prérequis}
+\idc@defstr{verification}  {Verification checklist}  {Liste de vérification}
+\idc@defstr{troubleshooting}{Troubleshooting}        {Dépannage}
+\idc@defstr{symptom}       {Symptom}                 {Symptôme}
+\idc@defstr{cause}         {Probable cause}          {Cause probable}
+\idc@defstr{resolution}    {Resolution}              {Résolution}
+\idc@defstr{step}          {Step}                    {Étape}
+\idc@defstr{output}        {Output}                  {Sortie}
+\idc@defstr{terminal}      {Terminal}                {Terminal}
+\idc@defstr{log}           {Log}                     {Journal}
+\idc@defstr{todo}          {To be completed}         {À renseigner}

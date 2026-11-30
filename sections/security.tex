@@ -1,0 +1,43 @@
+% =============================================================================
+%  10. Security Considerations
+% =============================================================================
+\section{Security Considerations}\label{sec:security}
+
+\subsection{Principles}
+
+\begin{itemize}
+  \item \textbf{Least privilege.} The S3 access key can only read and write the backup bucket.
+  \item \textbf{Encryption.} Data is encrypted in transit (TLS 1.2 or later) and at rest (server-side encryption with a key managed outside the cluster).
+  \item \textbf{Immutability.} Object lock prevents deletion of backups during the retention period.
+  \item \textbf{Separation of duties.} The person who can delete production data cannot delete its backups.
+\end{itemize}
+
+\subsection{Bucket access policy}
+
+\begin{idcjson}[title={policy-velero.json}]
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": ["s3:GetObject", "s3:PutObject", "s3:ListBucket", "s3:AbortMultipartUpload"],
+      "Resource": ["arn:aws:s3:::k8s-backups-prod", "arn:aws:s3:::k8s-backups-prod/*"]
+    }
+  ]
+}
+\end{idcjson}
+
+\subsection{Kubernetes RBAC}
+
+\idctablecaption{Permissions granted to each role}{tab:rbac}
+\begin{idctable}{colspec={X[1.4,l] X[1,c] X[1,c] X[1,c]}}
+  Role                & Create backup & Restore & Delete backup \\
+  On-call engineer    & yes           & yes (with ticket) & no \\
+  Platform engineer   & yes           & yes     & yes \\
+  Application owner   & request       & approve & no \\
+\end{idctable}
+
+\begin{idcwarning}[Secrets in backups]
+  Kubernetes Secrets are stored in the backup. Treat the bucket with the same
+  level of protection as the cluster itself and audit access every quarter.
+\end{idcwarning}

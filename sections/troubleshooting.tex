@@ -1,0 +1,46 @@
+% =============================================================================
+%  9. Troubleshooting
+% =============================================================================
+\section{Troubleshooting}\label{sec:troubleshooting}
+
+\idctablecaption{Common problems and resolutions}{tab:troubleshooting}
+\begin{idctroubleshooting}
+  Backup stays \code{InProgress} for hours
+    & VolumeSnapshot never becomes ready (CSI driver unhealthy)
+    & Check \code{kubectl get volumesnapshot -A} and the logs of the CSI snapshotter; restart the controller. \\
+  \code{PartiallyFailed} with \code{connection reset by peer}
+    & Unstable network or proxy timeout on large uploads
+    & Retry the backup; raise \code{--item-operation-timeout}; check the firewall idle timeout. \\
+  Backup location reports \code{Unavailable}
+    & Wrong credentials, endpoint or certificate
+    & Run \code{velero backup-location get}; recreate the Secret; add the CA bundle to the location. \\
+  Restore finishes but pods stay \code{Pending}
+    & StorageClass of the target cluster differs from the source
+    & Add a StorageClass mapping ConfigMap (Section~\ref{sec:troubleshooting-sc}). \\
+  \code{Error: restoring PVC already exists}
+    & PVC with same name still in the namespace
+    & Delete the PVC (after approval) or use a namespace mapping. \\
+\end{idctroubleshooting}
+
+\subsection{StorageClass mapping}\label{sec:troubleshooting-sc}
+
+\begin{idcyaml}[title={storageclass-mapping.yaml}]
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: change-storage-class-config
+  namespace: velero
+  labels:
+    velero.io/plugin-config: ""
+    velero.io/change-storage-class: RestoreItemAction
+data:
+  rook-ceph-block: longhorn
+\end{idcyaml}
+
+\subsection{Collecting a diagnostic bundle}
+
+\begin{idcbash}
+velero debug --backup shop-pre-upgrade-20261127 --output ./velero-debug.tar.gz
+\end{idcbash}
+
+If the problem remains, open an incident and attach the bundle.

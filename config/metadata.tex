@@ -1,0 +1,63 @@
+% =============================================================================
+%  config/metadata.tex -- THE ONLY FILE TO EDIT TO CREATE A NEW DOCUMENT
+%  (together with main.tex and sections/*.tex). Never touch indatacore.cls.
+%  Values containing commas, "=" or special characters must stay inside { }.
+% =============================================================================
+\idcsetup{
+  % ---- Language: english | french ------------------------------------------
+  language     = english,
+
+  % ---- Identity of the document ---------------------------------------------
+  title        = {Kubernetes Persistent Volume Backup and Restoration Procedure},
+  subtitle     = {Velero, CSI snapshots and S3-compatible object storage},
+  doctype      = {Standard Operating Procedure},  % printed above the title
+  reference    = {IDC-SOP-K8S-0042},
+  project      = {K8s PV Backup},                  % short name, used in the header
+  client       = {Example Corp.},
+  department   = {Infrastructure \& Cloud Operations},
+
+  % ---- People ----------------------------------------------------------------
+  author       = {Firstname LASTNAME -- DevOps Engineer},
+  reviewer     = {Firstname LASTNAME -- Platform Lead},
+  approver     = {Firstname LASTNAME -- Head of Infrastructure},
+
+  % ---- Lifecycle ---------------------------------------------------------------
+  version      = {1.0},
+  created      = {27 November 2026},
+  updated      = {27 November 2026},               % empty -> created date
+  status       = {For review},                     % Draft | For review | Approved | ...
+
+  % ---- Confidentiality: public | internal | confidential | restricted ----------
+  confidentiality = confidential,
+  confnote     = {Internal use},
+  recipients   = {Infrastructure, Security and Operations teams},
+  contact      = {devops@example.com},
+  keywords     = {Kubernetes, Velero, backup, restore, CSI, S3},
+
+  % ---- Rows of the cover table, in this order (empty values are skipped) ---------
+  % available: reference,version,date,status,classification,client,project,
+  %            department,recipients,author,reviewer,approver,contact
+  coverfields  = {reference,version,date,status,classification,client,author,contact},
+
+  % ---- Optional components (true | false) -----------------------------------------
+  cover        = true,
+  approval     = true,    % review and approval table
+  revisions    = true,    % revision history
+  confstatement= true,    % confidentiality statement page
+  toc          = true,
+  tocself      = false,   % list "Contents" itself in the TOC
+  lof          = true,    % list of figures
+  lot          = true,    % list of tables
+  glossary     = true,    % \input{sections/glossary} in main.tex
+  codenumbers  = false,   % line numbers in all code blocks
+}
+
+% ---- Revision history (one line per release) ------------------------------------
+%       {date}{version}{author}{sections}{changes}
+\idcAddRevision{12/11/2026}{0.1}{F. LASTNAME}{All}{Initial draft}
+\idcAddRevision{20/11/2026}{0.2}{F. LASTNAME}{5, 7}{Added restoration procedure and Terraform module}
+\idcAddRevision{27/11/2026}{1.0}{F. LASTNAME}{All}{Peer review comments integrated; first release}
+
+% ---- Extra signatories (author / reviewer / approver above are added automatically)
+%       {role}{name}{entity}{date}
+\idcAddSignature{Security officer}{Firstname LASTNAME}{Example Corp.}{}

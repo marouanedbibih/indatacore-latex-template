@@ -1,0 +1,62 @@
+% =============================================================================
+%  4. Prerequisites  (checklists, bash, table)
+% =============================================================================
+\section{Prerequisites}\label{sec:prerequisites}
+
+\subsection{Access and tooling}
+
+\begin{idcchecklist}
+  \item Administrator access (\code{cluster-admin}) to the target Kubernetes cluster
+  \item \code{kubectl} 1.28 or later and \code{velero} CLI 1.14 or later installed on the workstation
+  \item \code{helm} 3.14 or later
+  \item Network access from the cluster to the S3 endpoint on port 443
+  \item An S3 bucket, an access key limited to that bucket and a KMS key (see Section~\ref{sec:security})
+  \item Change ticket approved for production restorations
+\end{idcchecklist}
+
+\subsection{Verify the environment}
+
+Run the following commands from the operator workstation. Every command must
+succeed before continuing.
+
+\begin{idcbash}[title={Pre-flight checks}]
+#!/usr/bin/env bash
+set -euo pipefail
+
+kubectl version --client --output=yaml | grep gitVersion
+velero version --client-only
+helm version --short
+
+# The cluster must expose a snapshot-capable CSI driver
+kubectl get csidrivers
+kubectl get volumesnapshotclasses
+
+# The S3 endpoint must answer over TLS
+curl -sS -o /dev/null -w "%{http_code}\n" https://s3.example.internal/minio/health/live
+\end{idcbash}
+
+\begin{idcoutput}
+Client Version: v1.30.2
+Client Version: v1.14.1
+v3.15.3+g3bc8e7f
+NAME                       ATTACHREQUIRED   PODINFOONMOUNT   STORAGECAPACITY   MODES
+rook-ceph.rbd.csi.ceph.com   true             false            false             Persistent
+NAME                  DRIVER                       DELETIONPOLICY   AGE
+csi-rbd-snapclass     rook-ceph.rbd.csi.ceph.com   Delete           41d
+200
+\end{idcoutput}
+
+\begin{idctip}
+  Store the pre-flight script in your tooling repository and run it from the
+  CI/CD pipeline before each quarterly restoration test.
+\end{idctip}
+
+\subsection{Sizing}
+
+\idctablecaption{Storage sizing rules}{tab:sizing}
+\begin{idctable}{colspec={X[2,l] X[1,c] X[3,l]}}
+  Item                         & Value        & Rule \\
+  Bucket capacity              & 3 × PV size & Retention of 30 daily and 12 weekly copies with deduplication \\
+  Snapshot quota per namespace & 20           & Prevents runaway snapshot creation \\
+  Velero memory request        & 512 MiB      & Increase to 2 GiB above 5\,000 objects per backup \\
+\end{idctable}

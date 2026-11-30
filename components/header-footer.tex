@@ -1,0 +1,53 @@
+% =============================================================================
+%  components/header-footer.tex -- running header and footer (every page)
+% -----------------------------------------------------------------------------
+%  Reference geometry: header text Arial 9 pt, 2 pt yellow rule at y=48 pt;
+%  footer 2 pt red rule at y=795 pt, text Arial 8 pt grey, page "n / N".
+%  Header :  INDATACORE . <headertitle>                     CONFIDENTIEL
+%  Footer :  INDATACORE . tagline     <reference client - level>      n / N
+% =============================================================================
+
+\newcommand{\idc@hdrsize}{\fontsize{9}{11}\selectfont}
+\newcommand{\idc@ftrsize}{\fontsize{8}{10}\selectfont}
+
+\newcommand{\idc@headleft}{%
+  {\sffamily\idc@hdrsize
+   {\bfseries\color{black}\idcCompanyNameCaps}\hspace{0.28em}%
+   {\bfseries\color{idcRed}\textperiodcentered}\hspace{0.28em}%
+   {\color{idcGrey}\idcHeaderTitle}}}
+\newcommand{\idc@headright}{%
+  {\sffamily\fontsize{8}{10}\selectfont\bfseries\color{black}\idcConfLabelCaps}}
+
+\newcommand{\idc@footleft}{%
+  {\sffamily\idc@ftrsize
+   {\bfseries\color{black}\idcCompanyNameCaps}\hspace{0.28em}%
+   {\color{idcGrey}\textperiodcentered\hspace{0.28em}\idcCompanyTagline}}}
+\newcommand{\idc@footcenter}{%
+  {\sffamily\idc@ftrsize\color{idcGrey}%
+   \idc@m@reference
+   \ifdefempty{\idc@m@client}{}{\ifdefempty{\idc@m@reference}{}{\ }\idc@m@client}%
+   \ifdefempty{\idc@m@reference}{\ifdefempty{\idc@m@client}{}{\ \textemdash\ }}{\ \textemdash\ }%
+   \idcConfLabel}}
+\newcommand{\idc@footright}{%
+  {\sffamily\idc@ftrsize
+   {\bfseries\color{idcInk}\thepage}{\color{idcGrey}\ /\ }{\color{idcInk}\pageref*{LastPage}}}}
+
+\setlength{\headheight}{\idc@headheight}
+\renewcommand{\headrulewidth}{2pt}
+\renewcommand{\footrulewidth}{2pt}
+\renewcommand{\footruleskip}{1.35pt}
+\renewcommand{\headrule}{%
+  \vskip 1.9pt {\color{idcYellow}\hrule width\headwidth height\headrulewidth}\vskip-\headrulewidth}
+\renewcommand{\footrule}{%
+  {\color{idcRed}\hrule width\headwidth height\footrulewidth}\vskip\footruleskip}
+
+\fancypagestyle{idcstyle}{%
+  \fancyhf{}%
+  \fancyhead[L]{\idc@headleft}%
+  \fancyhead[R]{\idc@headright}%
+  \fancyfoot[L]{\idc@footleft}%
+  \fancyfoot[C]{\idc@footcenter}%
+  \fancyfoot[R]{\idc@footright}%
+}
+\pagestyle{idcstyle}
+\fancypagestyle{plain}{\pagestyle{idcstyle}}

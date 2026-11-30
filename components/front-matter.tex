@@ -1,0 +1,68 @@
+% =============================================================================
+%  components/front-matter.tex -- assembles the optional front matter
+% -----------------------------------------------------------------------------
+%  \idcFrontMatter prints, in the order of the reference document and each one
+%  only when enabled in config/metadata.tex:
+%      cover (+ document control table)         cover=true|false
+%      review and approval table                approval=true|false
+%      revision history                         revisions=true|false
+%      confidentiality statement                confstatement=true|false
+%      table of contents                        toc=true|false   (tocself=true lists
+%                                                                 the contents entry itself)
+%      list of figures / list of tables         lof=... lot=...
+%  \idcIfEnabled{glossary}{<code>} runs <code> only if that option is on.
+% =============================================================================
+
+% Unnumbered H1 that is also listed in the table of contents
+\newcommand{\idcFrontHeading}[1]{%
+  \clearpage\phantomsection
+  \section*{#1}\addcontentsline{toc}{section}{#1}}
+% Unnumbered H1 that is NOT listed
+\newcommand{\idcPlainHeading}[1]{\section*{#1}}
+
+\newcommand{\idcIfEnabled}[2]{\csname ifidc@#1\endcsname #2\fi}
+
+\newif\ifidc@fm@any
+\newif\ifidc@fm@printed
+\newcommand{\idcFrontMatter}{%
+  \ifidc@cover
+    \idcMakeCover
+  \fi
+  % --- governance pages
+  \idc@fm@anyfalse
+  \ifidc@approval \idc@fm@anytrue \fi
+  \ifidc@revisions \idc@fm@anytrue \fi
+  \ifidc@confstatement \idc@fm@anytrue \fi
+  \ifidc@fm@any
+    \clearpage
+    \ifidc@approval
+      \idcFrontHeading{\idcT{signatures}}%
+      \idcT{signaturesintro}\par\vspace{10pt}%
+      \idcApprovalTable\par\vspace{16pt}%
+    \fi
+    \ifidc@revisions
+      \idcFrontHeading{\idcT{revisions}}%
+      \idcRevisionTable\par
+    \fi
+    \ifidc@confstatement
+      \idcConfidentialityStatement
+    \fi
+  \fi
+  % --- lists
+  \idc@fm@printedfalse
+  \ifidc@toc
+    \clearpage
+    \ifidc@tocself \idcFrontHeading{\idcT{toc}}\else \idcPlainHeading{\idcT{toc}}\fi
+    {\parskip=0pt\relax\fontsize{11}{15.7}\selectfont\@starttoc{toc}}\par
+    \idc@fm@printedtrue
+  \fi
+  \ifidc@lof
+    \ifidc@fm@printed \vspace{14pt}\else \clearpage\fi
+    \idcPlainHeading{\idcT{lof}}{\parskip=0pt\relax\fontsize{11}{15.7}\selectfont\@starttoc{lof}}\par
+    \idc@fm@printedtrue
+  \fi
+  \ifidc@lot
+    \ifidc@fm@printed \vspace{14pt}\else \clearpage\fi
+    \idcPlainHeading{\idcT{lot}}{\parskip=0pt\relax\fontsize{11}{15.7}\selectfont\@starttoc{lot}}\par
+  \fi
+  \clearpage}

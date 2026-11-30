@@ -1,0 +1,61 @@
+% =============================================================================
+%  8. Verification and Validation
+% =============================================================================
+\section{Verification and Validation}\label{sec:verification}
+
+\subsection{Verification checklist}
+
+\begin{idcchecklist}
+  \item Restore phase is \code{Completed} with \code{Errors: 0}
+  \item All pods of the namespace are \code{Running} and \code{Ready}
+  \item PVCs are \code{Bound} and have the expected capacity
+  \item Application health endpoint returns HTTP 200
+  \item Row counts of the critical tables match the values recorded before the backup
+  \item Backup and restore durations are within RTO
+\end{idcchecklist}
+
+\subsection{Automated validation script}
+
+\begin{idcbash}[title={scripts/validate-restore.sh}, linenos]
+#!/usr/bin/env bash
+# Usage: validate-restore.sh <namespace>
+set -euo pipefail
+NS="${1:?namespace required}"
+
+echo "[1/3] Waiting for pods in ${NS}..."
+kubectl -n "$NS" wait --for=condition=Ready pod --all --timeout=600s
+
+echo "[2/3] Checking PVC status..."
+bad=$(kubectl -n "$NS" get pvc --no-headers | grep -vc Bound || true)
+[[ "$bad" -eq 0 ]] || { echo "ERROR: $bad PVC not bound" >&2; exit 1; }
+
+echo "[3/3] Checking database content..."
+kubectl -n "$NS" exec statefulset/postgres -- \
+  psql -U postgres -d shop -tAc "SELECT count(*) FROM orders;"
+echo "Validation successful"
+\end{idcbash}
+
+\begin{idcterminal}
+$ ./scripts/validate-restore.sh shop-restore
+[1/3] Waiting for pods in shop-restore...
+pod/postgres-0 condition met
+[2/3] Checking PVC status...
+[3/3] Checking database content...
+184230
+Validation successful
+\end{idcterminal}
+
+\subsection{Acceptance criteria}
+
+\idctablecaption{Acceptance criteria of a restoration test}{tab:acceptance}
+\begin{idctable}{colspec={X[2,l] X[1,c] X[1,c]}}
+  Criterion                         & Threshold & Last result \\
+  Time to restore (200 GiB)         & ≤ 2 h & 1 h 24 min \\
+  Data difference vs. source        & 0 rows    & 0 rows \\
+  Application start-up after restore & ≤ 10 min & 6 min \\
+\end{idctable}
+
+\begin{idctip}
+  Keep a signed copy of the test report in the change management tool; auditors
+  ask for it.
+\end{idctip}

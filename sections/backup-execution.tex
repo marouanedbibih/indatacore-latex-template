@@ -1,0 +1,61 @@
+% =============================================================================
+%  6. Backup Execution Procedure  (numbered steps, terminal, logs, SQL)
+% =============================================================================
+\section{Backup Execution Procedure}\label{sec:backup-exec}
+
+Scheduled backups need no action. Use the following procedure for an
+\emph{on-demand} backup, for example before a major application upgrade.
+
+\begin{idcsteps}
+  \item \textbf{Select the application.} Identify the namespace and verify that its
+        PVCs are bound.
+        \begin{idcbash}
+kubectl get pvc -n shop
+        \end{idcbash}
+  \item \textbf{Flush the database.} Force a checkpoint so that the snapshot is
+        consistent. Replace the pod name with your own.
+        \begin{idcsql}[title={Run in the PostgreSQL pod}]
+-- Flush pending writes to disk before the snapshot
+CHECKPOINT;
+
+SELECT pg_size_pretty(pg_database_size('shop')) AS size,
+       now() AS taken_at
+FROM   pg_database
+WHERE  datname = 'shop';
+        \end{idcsql}
+  \item \textbf{Start the backup.} The \code{--wait} option blocks until completion.
+        \begin{idcterminal}
+$ velero backup create shop-pre-upgrade-20261127 \
+    --include-namespaces shop --snapshot-move-data --ttl 168h --wait
+Backup request "shop-pre-upgrade-20261127" submitted successfully.
+Waiting for backup to complete.............
+Backup completed with status: Completed.
+        \end{idcterminal}
+  \item \textbf{Check the result.} The phase must be \code{Completed} with zero errors.
+        \begin{idcbash}
+velero backup describe shop-pre-upgrade-20261127 --details | head -30
+        \end{idcbash}
+  \item \textbf{Record the operation} in the change ticket: backup name, date, operator.
+\end{idcsteps}
+
+\subsection{Reading the Velero logs}
+
+If the status is \code{PartiallyFailed}, read the logs of the backup:
+
+\begin{idclog}[title={velero backup logs shop-pre-upgrade-20261127}]
+time="2026-11-27T10:14:02Z" level=info msg="Setting up backup temp file" backup=velero/shop-pre-upgrade-20261127
+time="2026-11-27T10:14:03Z" level=info msg="Backing up item" namespace=shop name=postgres-data resource=persistentvolumeclaims
+time="2026-11-27T10:14:09Z" level=warning msg="VolumeSnapshot not ready yet, retrying" snapshot=velero-postgres-data-x7k2q
+time="2026-11-27T10:14:21Z" level=info msg="Snapshot ready" snapshot=velero-postgres-data-x7k2q
+time="2026-11-27T10:15:48Z" level=error msg="Error uploading item" error="connection reset by peer" key=backups/shop-pre-upgrade-20261127/data
+time="2026-11-27T10:16:30Z" level=info msg="Backup completed" phase=Completed
+\end{idclog}
+
+\idctablecaption{Backup phases}{tab:phases}
+\begin{idctable}{colspec={X[1.2,l] X[3,l] X[2,l]}}
+  Phase           & Meaning                                      & Action \\
+  InProgress      & Backup running                               & Wait \\
+  Completed       & All items and volumes saved                  & None \\
+  PartiallyFailed & Some items could not be saved                & Read logs, retry (Section~\ref{sec:troubleshooting}) \\
+  Failed          & Backup could not be created                  & Escalate to the platform team \\
+\end{idctable}

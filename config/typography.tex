@@ -1,0 +1,191 @@
+% =============================================================================
+%  config/typography.tex -- page geometry, fonts, sizes, heading hierarchy
+% -----------------------------------------------------------------------------
+%  Values measured on the reference PDF (A4, 595.5 x 842.2 pt):
+%    margins L/R 55 pt  |  header rule y=48 pt, 2 pt, #FFC000
+%    footer rule y=795 pt, 2 pt, #C00000  |  body Cambria 11 pt, ~16 pt leading
+%    H1 Cambria Bold 18 pt small-caps + 2 pt black rule | H2 Bold 14 pt
+%    H3 Bold 12 pt #2E6B57 with 3 pt yellow bar | tables 10 pt (9 pt dense)
+%    running header/footer Arial 9 / 8 pt
+% =============================================================================
+
+% ---- Page geometry ------------------------------------------------------------
+\RequirePackage[a4paper,
+  left=55pt, right=55pt,
+  top=\idc@geomtop, bottom=\idc@geombottom,
+  headheight=\idc@headheight, headsep=\idc@headsep, footskip=\idc@footskip]{geometry}
+
+% ---- Fonts --------------------------------------------------------------------
+%  Corporate fonts of the reference are Cambria (text) and Arial (running
+%  header/footer). They are proprietary and are NOT redistributed. The template
+%  uses metric-compatible free fonts that ship in assets/fonts/:
+%      Cambria  -> Caladea           (Apache 2.0)
+%      Arial    -> Liberation Sans   (SIL OFL 1.1)
+%      monospace-> DejaVu Sans Mono  (free licence)
+%  Class option `systemfonts` uses Cambria/Arial if installed on the machine.
+\newcommand{\idc@fontpath}{./assets/fonts/}
+
+\newcommand{\idc@loadbundledfonts}{%
+  \IfFileExists{\idc@fontpath Caladea-Regular.ttf}{}{%
+    \ClassError{indatacore}{Bundled fonts not found in assets/fonts/}%
+      {Compile from the project root (where indatacore.cls lives), or use the `systemfonts' class option.}}%
+  \setmainfont{Caladea}[Path=\idc@fontpath, Extension=.ttf,
+    UprightFont=*-Regular, BoldFont=*-Bold, ItalicFont=*-Italic, BoldItalicFont=*-BoldItalic]%
+  \setsansfont{LiberationSans}[Path=\idc@fontpath, Extension=.ttf,
+    UprightFont=*-Regular, BoldFont=*-Bold, ItalicFont=*-Italic, BoldItalicFont=*-BoldItalic]%
+  \setmonofont{DejaVuSansMono}[Path=\idc@fontpath, Extension=.ttf, Scale=0.86,
+    UprightFont=*, BoldFont=*-Bold, ItalicFont=*-Oblique, BoldItalicFont=*-BoldOblique]%
+}
+\newcommand{\idc@loadsystemfonts}{%
+  \IfFontExistsTF{Cambria}{\setmainfont{Cambria}}{\ClassError{indatacore}{Font Cambria not installed}{Remove the `systemfonts' option or install the font.}}%
+  \IfFontExistsTF{Arial}{\setsansfont{Arial}}{\ClassError{indatacore}{Font Arial not installed}{Remove the `systemfonts' option or install the font.}}%
+  \setmonofont{DejaVuSansMono}[Path=\idc@fontpath, Extension=.ttf, Scale=0.86,
+    UprightFont=*, BoldFont=*-Bold, ItalicFont=*-Oblique, BoldItalicFont=*-BoldOblique]%
+}
+\ifdefstring{\idc@fontmode}{system}{\idc@loadsystemfonts}{\idc@loadbundledfonts}
+
+% Math sizes for the custom type scale (avoids 'font shape not available' warnings)
+\DeclareMathSizes{8}{8}{6}{5}
+\DeclareMathSizes{9}{9}{6}{5}
+\DeclareMathSizes{10}{10}{7}{5}
+\DeclareMathSizes{11}{11}{8}{6}
+\DeclareMathSizes{12}{12}{8}{6}
+\DeclareMathSizes{14}{14}{10}{7}
+\DeclareMathSizes{18}{18}{12}{8}
+% ---- Type scale (pt) ------------------------------------------------------------
+\renewcommand{\normalsize}{\@setfontsize\normalsize{11}{16}}
+\renewcommand{\small}{\@setfontsize\small{10}{12}}          % tables
+\renewcommand{\footnotesize}{\@setfontsize\footnotesize{9}{10.8}}  % dense tables
+\renewcommand{\scriptsize}{\@setfontsize\scriptsize{8}{9.6}}      % running footer
+\renewcommand{\tiny}{\@setfontsize\tiny{7}{8.4}}
+\renewcommand{\large}{\@setfontsize\large{12}{15}}
+\renewcommand{\Large}{\@setfontsize\Large{14}{17}}
+\renewcommand{\LARGE}{\@setfontsize\LARGE{18}{22}}
+\renewcommand{\huge}{\@setfontsize\huge{22}{26.4}}
+
+% ---- Body ----------------------------------------------------------------------
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{2em}
+\AtBeginDocument{\color{idcText}\normalsize\RaggedRight}
+
+% ---- Lists (bullet at 18 pt, text at 36 pt, as in the reference) ----------------
+\setlist{noitemsep, topsep=4pt, parsep=0pt, partopsep=0pt}
+\setlist[itemize]{itemsep=2pt}
+\setlist[enumerate]{itemsep=2pt}
+\setlist[itemize,1]{leftmargin=36pt, labelindent=18pt, labelwidth=18pt, labelsep=0pt, align=left, label=\textbullet}
+\setlist[itemize,2]{leftmargin=54pt, labelindent=36pt, labelwidth=18pt, labelsep=0pt, align=left, label=\textendash}
+\setlist[itemize,3]{leftmargin=72pt, labelindent=54pt, labelwidth=18pt, labelsep=0pt, align=left, label=\textbullet}
+\setlist[enumerate,1]{leftmargin=36pt, labelindent=18pt, labelwidth=18pt, labelsep=0pt, align=left, label=\arabic*.}
+\setlist[enumerate,2]{leftmargin=54pt, labelindent=36pt, labelwidth=18pt, labelsep=0pt, align=left, label=\alph*)}
+
+% ---- Heading hierarchy ----------------------------------------------------------
+%  H1  \section        18 pt bold, SMALL CAPS (initial 18 pt, rest 12.6 pt = 70 %), 2 pt rule
+%  H2  \subsection     14 pt bold, black
+%  H3  \subsubsection  12 pt bold, green, 3 pt yellow bar on the left
+%  H4  \paragraph      11 pt bold run-in (extension, not in the reference)
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{3}
+
+\ExplSyntaxOn
+%  Small caps made of scaled capitals, like the reference (Google Docs
+%  synthesises them): capitals typed as capitals keep full size, lower-case
+%  letters become capitals at 70 % size. Independent of the font used.
+\tl_new:N \l__idc_sc_tl
+\cs_new_protected:Npn \idc_sc_space: { \space }
+\cs_new_protected:Npn \idc_smallcaps:n #1
+  {
+    \tl_set:Ne \l__idc_sc_tl {#1}
+    \tl_replace_all:Nnn \l__idc_sc_tl { ~ } { \idc_sc_space: }
+    \tl_map_inline:Nn \l__idc_sc_tl
+      {
+        \token_if_eq_meaning:NNTF ##1 \idc_sc_space:
+          { \space }
+          {
+            \str_if_eq:eeTF { \text_uppercase:n {##1} } { \exp_not:n {##1} }
+              { ##1 }
+              { {\fontsize{12.6}{12.6}\selectfont \text_uppercase:n {##1}} }
+          }
+      }
+  }
+\NewDocumentCommand{\idcSmallCaps}{ m }{ \idc_smallcaps:n {#1} }
+\ExplSyntaxOff
+
+% Keep headings together with at least a few lines of the text that follows
+\pretocmd{\section}{\Needspace*{7\baselineskip}}{}{}
+\pretocmd{\subsection}{\Needspace*{6\baselineskip}}{}{}
+\pretocmd{\subsubsection}{\Needspace*{5\baselineskip}}{}{}
+\newcommand{\idc@hrulebelow}{\par\nointerlineskip\vspace{6pt}{\color{idcBlack}\hrule height 2pt}}
+\newcommand{\idc@secprefix}{}
+\newcommand{\idc@secsep}{.}
+
+\titleformat{\section}[block]
+  {\color{idcBlack}\bfseries\fontsize{18}{22}\selectfont\RaggedRight}
+  {\idc@secprefix\thesection\idc@secsep}{0.35em}
+  {\idcSmallCaps}[\idc@hrulebelow]
+\titleformat{name=\section,numberless}[block]
+  {\color{idcBlack}\bfseries\fontsize{18}{22}\selectfont\RaggedRight}
+  {}{0pt}{\idcSmallCaps}[\idc@hrulebelow]
+\titlespacing*{\section}{0pt}{20pt}{18pt}
+
+\titleformat{\subsection}[block]
+  {\color{idcBlack}\bfseries\fontsize{14}{17}\selectfont\RaggedRight}
+  {\thesubsection.}{0.35em}{}
+\titlespacing*{\subsection}{0pt}{16pt}{7pt}
+
+\newcommand{\idc@hbarthree}{\rlap{\hspace*{-2.9pt}\color{idcYellow}\vrule width 3pt height 12pt depth 4pt}}
+\titleformat{\subsubsection}[block]
+  {\color{idcGreen}\bfseries\fontsize{12}{15}\selectfont\RaggedRight}
+  {\idc@hbarthree\hspace*{6pt}\thesubsubsection.}{0.35em}{}
+\titleformat{name=\subsubsection,numberless}[block]
+  {\color{idcGreen}\bfseries\fontsize{12}{15}\selectfont\RaggedRight}
+  {}{0pt}{\idc@hbarthree\hspace*{6pt}}
+\titlespacing*{\subsubsection}{0pt}{12pt}{6pt}
+
+\titleformat{\paragraph}[runin]
+  {\color{idcBlack}\bfseries\normalsize}{}{0pt}{}
+\titlespacing*{\paragraph}{0pt}{8pt}{0.6em}
+
+% ---- Captions (italic grey, centred, "Figure 1 -- text") ------------------------
+\DeclareCaptionLabelSeparator{idcdash}{\space\textemdash\space}
+\captionsetup{
+  font={it, color=idcGrey, small}, labelfont={it, color=idcGrey},
+  labelsep=idcdash, justification=centering, singlelinecheck=true,
+  skip=6pt}
+\captionsetup[table]{position=above, skip=4pt, hypcap=false}
+\captionsetup[figure]{position=below, skip=6pt}
+
+% ---- Table of contents styling (Arial 11 pt, rule leaders, 15.7 pt pitch) ----------
+\renewcommand{\cftsecfont}{\sffamily\color{black}}
+\renewcommand{\cftsubsecfont}{\sffamily\color{black}}
+\renewcommand{\cftsubsubsecfont}{\sffamily\color{black}}
+\renewcommand{\cftsecpagefont}{\sffamily\color{black}}
+\renewcommand{\cftsubsecpagefont}{\sffamily\color{black}}
+\renewcommand{\cftsubsubsecpagefont}{\sffamily\color{black}}
+\renewcommand{\cftfigfont}{\sffamily\color{black}}
+\renewcommand{\cftfigpagefont}{\sffamily\color{black}}
+\renewcommand{\cfttabfont}{\sffamily\color{black}}
+\renewcommand{\cfttabpagefont}{\sffamily\color{black}}
+\newcommand{\idc@leader}{\leaders\hbox{\vrule height -0.9pt depth 1.3pt width 1pt}\hfill}
+\renewcommand{\cftsecleader}{\idc@leader}
+\renewcommand{\cftsubsecleader}{\idc@leader}
+\renewcommand{\cftsubsubsecleader}{\idc@leader}
+\renewcommand{\cftfigleader}{\idc@leader}
+\renewcommand{\cfttableader}{\idc@leader}
+\setlength{\cftbeforesecskip}{0pt}
+\setlength{\cftbeforesubsecskip}{0pt}
+\setlength{\cftbeforesubsubsecskip}{0pt}
+\setlength{\cftbeforefigskip}{0pt}
+\setlength{\cftbeforetabskip}{0pt}
+\setlength{\cftsecindent}{0pt}      \setlength{\cftsecnumwidth}{22pt}
+\setlength{\cftsubsecindent}{22pt}  \setlength{\cftsubsecnumwidth}{30pt}
+\setlength{\cftsubsubsecindent}{52pt}\setlength{\cftsubsubsecnumwidth}{38pt}
+\setlength{\cftfigindent}{0pt}      \setlength{\cftfignumwidth}{0pt}
+\setlength{\cfttabindent}{0pt}      \setlength{\cfttabnumwidth}{0pt}
+\setlength{\cftparskip}{0pt}
+
+
+
+\renewcommand{\cftfigaftersnum}{\ \textemdash}\setlength{\cftfignumwidth}{66pt}\renewcommand{\cftfigpresnum}{\figurename~}
+\renewcommand{\cfttabaftersnum}{\ \textemdash}\setlength{\cfttabnumwidth}{62pt}\renewcommand{\cfttabpresnum}{\tablename~}
+\setlength{\cftfigindent}{0pt}

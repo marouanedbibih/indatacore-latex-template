@@ -1,0 +1,65 @@
+% =============================================================================
+%  Exemple : rapport d'incident / post-mortem en français (document court).
+%  Compiler depuis la racine du projet :   make examples
+%  Montre : langue française, composants désactivés, blocs de logs, admonitions.
+% =============================================================================
+\documentclass{indatacore}
+
+\idcsetup{
+  language     = french,
+  title        = {Post-mortem : indisponibilité du registre d'images},
+  subtitle     = {Incident INC-2026-0117 — durée 47 minutes},
+  doctype      = {Rapport d'incident},
+  reference    = {IDC-INC-2026-0117},
+  project      = {Registre d'images},
+  client       = {Société Exemple},
+  author       = {Prénom NOM — Ingénieur DevOps},
+  version      = {1.0},
+  created      = {27 novembre 2026},
+  status       = {Final},
+  confidentiality = internal, confnote = {Usage interne},
+  coverfields  = {reference,version,date,status,classification,author},
+  % composants optionnels : pas de tableau d'approbation ni de listes
+  approval = false, revisions = false, confstatement = false, lof = false, lot = false,
+  toc = true, glossary = false,
+}
+
+\begin{document}
+\idcFrontMatter
+
+\section{Résumé}
+Le 12 novembre 2026, le registre d'images interne a été indisponible pendant
+47~minutes à cause d'un volume saturé. Aucune donnée n'a été perdue.
+
+\begin{idctable}{colspec={X[1,l] X[3,l]}}
+  Élément & Valeur \\
+  Gravité & Majeure (SEV-2) \\
+  Détection & Alerte \code{RegistryDiskFull} à 09:12 \\
+  Résolution & Extension du volume et purge des images obsolètes à 09:59 \\
+\end{idctable}
+
+\section{Chronologie}
+\begin{idcsteps}
+  \item \textbf{09:12} — L'alerte se déclenche ; l'ingénieur d'astreinte accuse réception.
+  \item \textbf{09:25} — Le disque est confirmé plein à 100\,\%.
+  \item \textbf{09:48} — Le volume est étendu de 200 à 400~Go.
+  \item \textbf{09:59} — Service rétabli, vérification des pipelines.
+\end{idcsteps}
+
+\begin{idclog}[title={journal du registre}]
+time="2026-11-12T09:11:58Z" level=error msg="write /data/blobs: no space left on device"
+time="2026-11-12T09:59:03Z" level=info msg="Registry ready" phase=Running
+\end{idclog}
+
+\section{Cause racine et actions}
+\begin{idcwarning}[Cause racine]
+  Aucune politique de rétention n'était configurée : les images de test s'accumulaient.
+\end{idcwarning}
+
+\begin{idcchecklist}
+  \item[\idcCheckOn] Étendre le volume à 400~Go
+  \item[\idcCheckOn] Ajouter l'alerte de capacité à 80\,\%
+  \item Activer la politique de rétention (30 jours) — échéance : 15/12/2026
+\end{idcchecklist}
+
+\end{document}

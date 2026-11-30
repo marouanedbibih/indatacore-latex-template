@@ -1,0 +1,74 @@
+% =============================================================================
+%  components/document-control.tex -- document control + review/approval tables
+% -----------------------------------------------------------------------------
+%  \idcDocumentControl   Field | Value table. Rows come from the `coverfields' key
+%                        (empty fields are skipped). Used on the cover; can also be
+%                        placed anywhere in the document.
+%  \idcAddSignature{Role}{Name}{Entity}{Date}   adds a row to the approval table
+%  \idcApprovalTable     rows: author / reviewer / approver (from metadata, when
+%                        not empty) followed by the rows added with \idcAddSignature
+%
+%  NOTE: tabularray cannot read `&' produced by macros, so rows are accumulated in
+%  macros and the whole table is built by one \expanded call. Cell contents are
+%  protected with \unexpanded so that any LaTeX command may be used inside them.
+% =============================================================================
+
+% ---- Field values ---------------------------------------------------------------
+%  `date' and `classification' are computed once at \begin{document} and stored in plain
+%  macros, so that every field is a plain macro inside the table cells (tabularray
+%  scans cell content and does not tolerate conditionals there).
+\AtBeginDocument{%
+  \protected@edef\idc@m@date{\idcDocDate}%
+  \protected@edef\idc@m@classification{\idcClassificationText}}
+\newcommand{\idc@fieldvalue}[1]{\csname idc@m@#1\endcsname}
+
+\newcommand{\idc@dcrows}{}
+\newcommand{\idc@dc@push}[1]{%
+  \gappto\idc@dcrows{\unexpanded{\idcT{#1}} & \unexpanded{\idc@fieldvalue{#1}} \idc@endrow}}
+\newcommand{\idc@dc@addrow}[1]{%
+  \ifcsname idc@m@#1\endcsname
+    \expandafter\ifdefempty\csname idc@m@#1\endcsname{}{\idc@dc@push{#1}}%
+  \else
+    \ifstrequal{#1}{date}{\idc@dc@push{#1}}{%
+    \ifstrequal{#1}{classification}{\idc@dc@push{#1}}{%
+      \ClassWarning{indatacore}{Unknown cover field `#1'}}}%
+  \fi}
+
+\newcommand{\idcDocumentControl}{%
+  \gdef\idc@dcrows{}%
+  \edef\idc@tmp{\noexpand\forcsvlist{\noexpand\idc@dc@addrow}{\idc@m@coverfields}}\idc@tmp
+  \ifdefempty{\idc@dcrows}{}{%
+  \expanded{\unexpanded{\begin{idctable}{colspec={X[150,l] X[318,l]}}}%
+    \unexpanded{\idcT{field}} & \unexpanded{\idcT{value}} \idc@endrow
+    \idc@dcrows
+    \unexpanded{\end{idctable}}}}}
+
+% ---- Review and approval ---------------------------------------------------------
+\newcommand{\idc@approvalrows}{}
+\newcommand{\idcAddSignature}[4]{%
+  \gappto\idc@approvalrows{%
+    \unexpanded{#1} & \unexpanded{#2} & \unexpanded{#3} & \unexpanded{#4} &
+    \unexpanded{\rule{0pt}{22pt}} \idc@endrow}}
+
+\newcommand{\idcApprovalTable}{%
+  \gdef\idc@signrows{}%
+  \ifdefempty{\idc@m@author}{}{\gappto\idc@signrows{%
+    \unexpanded{\idcT{author}} & \unexpanded{\idc@m@author} & \unexpanded{\idcCompanyName} &
+    \unexpanded{\idc@m@created} & \unexpanded{\rule{0pt}{22pt}} \idc@endrow}}%
+  \ifdefempty{\idc@m@reviewer}{}{\gappto\idc@signrows{%
+    \unexpanded{\idcT{reviewer}} & \unexpanded{\idc@m@reviewer} & \unexpanded{\idcCompanyName} &
+     & \unexpanded{\rule{0pt}{22pt}} \idc@endrow}}%
+  \ifdefempty{\idc@m@approver}{}{\gappto\idc@signrows{%
+    \unexpanded{\idcT{approver}} & \unexpanded{\idc@m@approver} &
+    \unexpanded{\ifdefempty{\idc@m@client}{\idcCompanyName}{\idc@m@client}} &
+     & \unexpanded{\rule{0pt}{22pt}} \idc@endrow}}%
+  \gappto\idc@signrows{\idc@approvalrows}%
+  \expanded{\unexpanded{\begin{idctable}{colspec={X[85,l] X[120,l] X[110,l] X[75,l] X[78,l]}}}%
+    \unexpanded{\idcT{role}} & \unexpanded{\idcT{name}} & \unexpanded{\idcT{entity}} &
+    \unexpanded{\idcT{date}} & \unexpanded{\idcT{signature}} \idc@endrow
+    \idc@signrows
+    \unexpanded{\end{idctable}}}}
+
+% ---- Confidentiality statement ---------------------------------------------------------
+\newcommand{\idcConfidentialityStatement}{%
+  \begin{idcnote}[\idcT{confstatementtitle}]\idcT{confstatement}\end{idcnote}}

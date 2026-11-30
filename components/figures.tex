@@ -1,0 +1,47 @@
+% =============================================================================
+%  components/figures.tex -- images, screenshots, diagrams
+% -----------------------------------------------------------------------------
+%    \idcfigure[<graphicx options>]{file}{Caption}{fig:label}
+%    \idcscreenshot[<options>]{file}{Caption}{fig:label}      % thin grey frame
+%    \begin{idcdiagram}{Caption}{fig:label} <tikzpicture> \end{idcdiagram}
+%
+%  Images are scaled DOWN to the text width / 60 % of the text height when
+%  larger (never scaled up), so they cannot overflow the page. Figures are
+%  placed exactly where written (float [H]), which keeps the document
+%  deterministic when several authors edit it.
+% =============================================================================
+
+\newcommand{\idc@maximg}{max width=\linewidth, max height=0.6\textheight, keepaspectratio}
+
+\newcommand{\idcfigure}[4][]{%
+  \begin{figure}[H]\centering
+    \includegraphics[\idc@maximg,#1]{#2}%
+    \caption{#3}\label{#4}%
+  \end{figure}}
+
+\newcommand{\idcscreenshot}[4][]{%
+  \begin{figure}[H]\centering
+    \adjustbox{cfbox=idcBorder 0.6pt 0pt}{\includegraphics[max width=\dimexpr\linewidth-1.2pt\relax, max height=0.6\textheight, keepaspectratio,#1]{#2}}%
+    \caption{#3}\label{#4}%
+  \end{figure}}
+
+\NewDocumentEnvironment{idcdiagram}{m m}{%
+  \begin{figure}[H]\centering\begin{adjustbox}{max width=\linewidth}}%
+  {\end{adjustbox}\caption{#1}\label{#2}\end{figure}}
+
+% ---- TikZ styles for architecture diagrams --------------------------------------
+\tikzset{
+  idc box/.style    = {draw=idcBlack, fill=white, line width=0.8pt, rounded corners=1.5pt,
+                       align=center, font=\sffamily\scriptsize, inner sep=4pt, minimum height=8mm},
+  idc accent/.style = {idc box, fill=idcYellow!35!white, draw=idcYellow!80!black},
+  idc store/.style  = {idc box, fill=idcBeige, draw=idcGrey},
+  idc alert/.style  = {idc box, fill=idcRed!8!white, draw=idcRed},
+  idc ok/.style     = {idc box, fill=idcGreen!10!white, draw=idcGreen},
+  idc group/.style  = {draw=idcBorder, dashed, line width=0.8pt, rounded corners=2pt,
+                       inner sep=8pt, fill=idcBlack!2!white},
+  idc group title/.style = {font=\sffamily\bfseries\tiny, text=idcGrey, anchor=north west},
+  idc arrow/.style  = {-{Stealth[length=2.2mm]}, line width=0.9pt, draw=idcBlack},
+  idc flow/.style   = {idc arrow, draw=idcRed},
+  idc dashed/.style = {idc arrow, dashed, draw=idcGrey},
+  idc label/.style  = {font=\sffamily\tiny, text=idcGrey, fill=white, inner sep=1pt},
+}

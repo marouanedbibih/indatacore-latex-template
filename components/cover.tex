@@ -1,0 +1,54 @@
+% =============================================================================
+%  components/cover.tex -- cover page
+% -----------------------------------------------------------------------------
+%  Reference layout (A4, distances from the top of the page):
+%    logos row            y = 145 .. 230 pt  (InDataCore left, product/client right)
+%    2.25 pt red rule     y = 264.5 pt
+%    document type        Cambria Bold 14 pt, upper case, #2C2C2C, centred
+%    title                Cambria Bold 22 pt, black, centred
+%    subtitle             Cambria Italic 14 pt, #595959, centred
+%    document control     table starting at y = 464 pt
+%  The secondary logo (product / client) is optional: \idcsetup{secondarylogo=assets/logos/x.png}
+% =============================================================================
+
+\newcommand{\idcLogo}{%
+  \IfFileExists{\idcLogoFile}%
+    {\includegraphics[width=\idcLogoWidth]{\idcLogoFile}}%
+    {{\sffamily\bfseries\fontsize{18}{20}\selectfont\color{idcLogoYellow}INDATA\color{idcLogoRed}CORE}}}
+
+\newcommand{\idc@secondarylogo}{%
+  \ifdefempty{\idc@m@secondarylogo}{}%
+    {\IfFileExists{\idc@m@secondarylogo}%
+      {\includegraphics[max width=170pt, max height=60pt, keepaspectratio]{\idc@m@secondarylogo}}%
+      {\ClassWarning{indatacore}{Secondary logo `\idc@m@secondarylogo' not found}}}}
+
+% vertical rhythm of the cover (tuned against the reference)
+\newcommand{\idc@cv@top}{61pt}      % page top margin -> logos
+\newcommand{\idc@cv@logoh}{86pt}    % height of the logo row
+\newcommand{\idc@cv@toRule}{34pt}   % logos -> red rule
+\newcommand{\idc@cv@toType}{59.1pt}   % red rule -> document type
+\newcommand{\idc@cv@gapA}{2.2pt}     % document type -> title
+\newcommand{\idc@cv@gapB}{5.3pt}     % title -> subtitle
+\newcommand{\idc@cv@toTable}{41.6pt}  % subtitle -> document control table
+
+\newcommand{\idcMakeCover}{%
+  \begingroup
+  \vspace*{\idc@cv@top}%
+  \noindent
+  \begin{minipage}[c][\idc@cv@logoh][c]{0.5\linewidth}\hspace*{7pt}\idcLogo\end{minipage}%
+  \begin{minipage}[c][\idc@cv@logoh][c]{0.5\linewidth}\centering\idc@secondarylogo\end{minipage}\par
+  \vspace{\idc@cv@toRule}%
+  {\color{idcRed}\hrule height 2.25pt}%
+  \vspace{\idc@cv@toType}%
+  \centering
+  \ifdefempty{\idc@m@doctype}{}{%
+    {\bfseries\fontsize{14}{17}\selectfont\color{idcText}\MakeUppercase{\idc@m@doctype}\par}%
+    \vspace{\idc@cv@gapA}}%
+  {\bfseries\fontsize{22}{27}\selectfont\color{black}\idc@m@title\par}%
+  \ifdefempty{\idc@m@subtitle}{}{%
+    \vspace{\idc@cv@gapB}%
+    {\itshape\fontsize{14}{18}\selectfont\color{idcGrey}\idc@m@subtitle\par}}%
+  \vspace{\idc@cv@toTable}%
+  \raggedright
+  \idcDocumentControl\par
+  \endgroup}

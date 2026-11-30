@@ -1,0 +1,78 @@
+% =============================================================================
+%  7. Restoration Procedure
+% =============================================================================
+\section{Restoration Procedure}\label{sec:restoration}
+
+\begin{idcwarning}
+  A restoration modifies the cluster. Read the whole section before starting and
+  obtain the approval of the application owner.
+\end{idcwarning}
+
+\subsection{Choose the restoration mode}
+
+\idctablecaption{Restoration modes}{tab:restore-modes}
+\begin{idctable}{colspec={X[1.2,l] X[2.5,l] X[1.5,l]}}
+  Mode                  & Use case                                           & Impact \\
+  Side-by-side          & Data inspection, partial recovery, test            & None on production \\
+  In place              & Corrupted data, accidental deletion of objects     & Overwrites live data \\
+  New cluster           & Migration or loss of the cluster                   & Requires DR plan \\
+\end{idctable}
+
+\subsection{Side-by-side restoration (recommended)}
+
+\begin{idcsteps}
+  \item \textbf{List the available backups} and pick the restore point.
+        \begin{idcbash}
+velero backup get --selector backup.example.internal/tier=databases | head
+        \end{idcbash}
+  \item \textbf{Create the restore} into a new namespace using a namespace mapping.
+        \begin{idcbash}
+velero restore create shop-restore-20261127 \
+  --from-backup hourly-databases-20261127100000 \
+  --namespace-mappings shop:shop-restore \
+  --restore-volumes=true --wait
+        \end{idcbash}
+  \item \textbf{Check the restore status.}
+        \begin{idcoutput}
+Name:         shop-restore-20261127
+Phase:        Completed
+Total items to be restored:  47
+Items restored:              47
+Warnings:                    0
+Errors:                      0
+        \end{idcoutput}
+  \item \textbf{Validate the data} with the checklist of Section~\ref{sec:verification}.
+  \item \textbf{Optional -- promote.} If the production data is lost, swap the services
+        to point to the restored namespace, or proceed with the in-place restoration below.
+\end{idcsteps}
+
+\subsection{In-place restoration}
+
+\begin{idccritical}[Data loss risk]
+  Existing PVCs with the same names are \emph{not} overwritten by Velero. They must be
+  deleted first, which destroys the current data irreversibly. Take a fresh backup of
+  the current state before continuing.
+\end{idccritical}
+
+\begin{idcsteps}
+  \item \textbf{Scale the application down} so that no process writes to the volume.
+        \begin{idcbash}
+kubectl -n shop scale statefulset postgres --replicas=0
+        \end{idcbash}
+  \item \textbf{Delete the damaged claim.}
+        \begin{idcbash}
+kubectl -n shop delete pvc postgres-data
+        \end{idcbash}
+  \item \textbf{Restore from the selected backup.}
+        \begin{idcbash}
+velero restore create shop-inplace-20261127 \
+  --from-backup hourly-databases-20261127100000 \
+  --include-resources persistentvolumeclaims,persistentvolumes \
+  --wait
+        \end{idcbash}
+  \item \textbf{Scale the application up} and run the validation checklist.
+        \begin{idcbash}
+kubectl -n shop scale statefulset postgres --replicas=1
+kubectl -n shop rollout status statefulset/postgres --timeout=10m
+        \end{idcbash}
+\end{idcsteps}

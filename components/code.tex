@@ -1,0 +1,214 @@
+% =============================================================================
+%  components/code.tex -- code blocks with syntax highlighting (listings)
+% -----------------------------------------------------------------------------
+%  No shell-escape, no Pygments: highlighting is done by `listings' with the
+%  language definitions below (keyword lists, comments, strings). To support a
+%  new language or more keywords, add them in this file.
+%
+%  Environments (all accept [title=..., linenos, nolinenos, <tcolorbox keys>]):
+%      idcbash  idcyaml  idcjson  idck8s  idcdocker  idcterraform  idcansible
+%      idcjenkins  idcsql  idcoutput  idcterminal  idclog
+%      idccode{<listings language>}      any other language known by listings
+%  Examples:
+%      \begin{idcyaml}[title={backup-schedule.yaml}, linenos]
+%      ...
+%      \end{idcyaml}
+%      \idcincludecode{yaml}{path/to/file.yaml}[title={file.yaml}]
+%  Inline:  \code{kubectl get pods -n velero}
+%  Global line numbers: \idcsetup{codenumbers=true}
+% =============================================================================
+
+% ---- Inline code ----------------------------------------------------------------
+% Inline code. \detokenize keeps spaces and special characters (_ ^ ~ % ...), also
+% inside table cells. Do not write backslash escapes inside.
+\ExplSyntaxOn
+\NewDocumentCommand{\code}{ m }
+  {
+    \group_begin: \ttfamily \color{idcCodeKeyword} \hyphenchar\font=-1~
+    \str_map_inline:nn {#1}
+      {
+        ##1
+        \str_case:nnF {##1} { {/}{\allowbreak} {-}{\allowbreak} {_}{\allowbreak} {.}{\allowbreak}
+                              {,}{\allowbreak} {=}{\allowbreak} {:}{\allowbreak} } { }
+      }
+    \group_end:
+  }
+\ExplSyntaxOff
+
+% ---- Language definitions ---------------------------------------------------------
+\lstdefinelanguage{idcyaml}{
+  sensitive=true,
+  morecomment=[l]{\#},
+  morestring=[b]', morestring=[b]",
+  alsoletter={-_},
+  morekeywords={apiVersion,kind,metadata,spec,status,data,stringData,name,namespace,labels,
+    annotations,containers,image,imagePullPolicy,ports,containerPort,env,envFrom,volumes,
+    volumeMounts,mountPath,resources,limits,requests,replicas,selector,matchLabels,template,
+    storageClassName,accessModes,storage,persistentVolumeClaim,claimName,schedule,ttl,
+    includedNamespaces,excludedNamespaces,storageLocation,snapshotVolumes,
+    defaultVolumesToFsBackup,hooks,provider,config,bucket,prefix,region,s3Url,
+    s3ForcePathStyle,backupName,restorePVs,namespaceMapping,hosts,tasks,become,vars,when,
+    register,loop,block,rescue,always,handlers,notify,tags,roles,include_tasks,pipeline,
+    stages,stage,script,only,variables,rules,needs,artifacts,paths},
+  keywordstyle=\color{idcCodeKeyword}\bfseries,
+  morekeywords=[2]{true,false,null,yes,no,True,False},
+  keywordstyle=[2]\color{idcCodeNumber}\bfseries,
+  morekeywords=[3]{Deployment,StatefulSet,Service,ConfigMap,Secret,PersistentVolumeClaim,
+    PersistentVolume,StorageClass,Namespace,Ingress,CronJob,Job,DaemonSet,Pod,ServiceAccount,
+    Role,RoleBinding,ClusterRole,ClusterRoleBinding,NetworkPolicy,Backup,Restore,Schedule,
+    BackupStorageLocation,VolumeSnapshotLocation,VolumeSnapshotClass,VolumeSnapshot,
+    ReadWriteOnce,ReadWriteMany,ReadOnlyMany},
+  keywordstyle=[3]\color{idcCodeBuiltin}\bfseries,
+}
+\lstdefinelanguage{idcjson}{
+  sensitive=true,
+  morestring=[b]",
+  morekeywords={true,false,null},
+  keywordstyle=\color{idcCodeNumber}\bfseries,
+}
+\lstdefinelanguage{idcdocker}{
+  sensitive=false,
+  morecomment=[l]{\#},
+  morestring=[b]", morestring=[b]',
+  morekeywords={FROM,RUN,CMD,LABEL,EXPOSE,ENV,ADD,COPY,ENTRYPOINT,VOLUME,USER,WORKDIR,ARG,
+    ONBUILD,STOPSIGNAL,HEALTHCHECK,SHELL,AS},
+  keywordstyle=\color{idcCodeKeyword}\bfseries,
+}
+\lstdefinelanguage{idcterraform}{
+  sensitive=true,
+  morecomment=[l]{\#}, morecomment=[l]{//}, morecomment=[s]{/*}{*/},
+  morestring=[b]",
+  morekeywords={resource,provider,variable,output,locals,module,data,terraform,
+    required_providers,required_version,backend,for_each,count,depends_on,lifecycle,dynamic,
+    provisioner,moved,import,check},
+  keywordstyle=\color{idcCodeKeyword}\bfseries,
+  morekeywords=[2]{true,false,null,string,number,bool,list,map,set,object},
+  keywordstyle=[2]\color{idcCodeNumber}\bfseries,
+  alsoletter={_},
+}
+\lstdefinelanguage{idcgroovy}{
+  sensitive=true,
+  morecomment=[l]{//}, morecomment=[s]{/*}{*/},
+  morestring=[b]", morestring=[b]', morestring=[b]{'''}, morestring=[b]{"""},
+  morekeywords={pipeline,agent,stages,stage,steps,script,post,always,success,failure,unstable,
+    changed,environment,parameters,options,triggers,tools,when,expression,branch,input,parallel,
+    def,if,else,for,while,return,try,catch,finally,new,import,class,throw,in,
+    node,docker,label,credentials,withCredentials,withEnv,dir,timeout,retry,timestamps,
+    string,booleanParam,choice,cron,pollSCM,anyOf,allOf,not},
+  keywordstyle=\color{idcCodeKeyword}\bfseries,
+  morekeywords=[2]{sh,bat,echo,checkout,scm,archiveArtifacts,junit,stash,unstash,
+    sleep,error,build,readFile,writeFile,fileExists,input,cleanWs,git},
+  keywordstyle=[2]\color{idcCodeBuiltin}\bfseries,
+  morekeywords=[3]{true,false,null},
+  keywordstyle=[3]\color{idcCodeNumber}\bfseries,
+}
+\lstdefinelanguage{idcbash}[]{bash}{
+  morecomment=[l]{\#},
+  morestring=[b]", morestring=[b]',
+  morekeywords=[2]{kubectl,helm,velero,docker,docker-compose,podman,git,terraform,ansible,
+    ansible-playbook,aws,mc,curl,wget,jq,yq,systemctl,journalctl,ssh,scp,rsync,tar,make,sudo,
+    openssl,psql,pg_dump,pg_restore,kustomize,argocd,kind,k3s,crictl,nerdctl,vault,cosign,trivy},
+  keywordstyle=[2]\color{idcCodeBuiltin}\bfseries,
+}
+\lstdefinelanguage{idcsql}[]{SQL}{
+  sensitive=false,
+  morecomment=[l]{--},
+  morekeywords={RETURNING,ILIKE,LIMIT,OFFSET,VACUUM,ANALYZE,EXPLAIN,TRUNCATE,SERIAL,
+    BOOLEAN,TIMESTAMPTZ,JSONB,UUID,DATABASE,SCHEMA,INDEX,GRANT,REVOKE,ROLE,EXTENSION},
+}
+\lstdefinelanguage{idclog}{
+  sensitive=true,
+  emph={[1]ERROR,Error,error,FATAL,Fatal,fatal,FAILED,Failed,failed,PartiallyFailed,CRITICAL},
+  emphstyle={[1]\color{idcRed}\bfseries},
+  emph={[2]WARN,WARNING,Warning,warning,WARN:},
+  emphstyle={[2]\color{idcCodeNumber}\bfseries},
+  emph={[3]INFO,Completed,completed,Succeeded,SUCCESS,OK,Ready,Running,Bound,Available},
+  emphstyle={[3]\color{idcGreen}\bfseries},
+}
+\lstdefinelanguage{idcterminal}{
+  sensitive=true,
+  % prompts "$ " and "# " are shown in the accent colour
+  literate={\$\ }{{\color{idcTermPrompt}\bfseries\$\ }}2 {\#\ }{{\color{idcTermPrompt}\bfseries\#\ }}2,
+}
+
+% ---- Listing style ----------------------------------------------------------------
+\lstdefinestyle{idc}{
+  basicstyle        = \ttfamily\fontsize{9.4}{11.6}\selectfont\color{idcText},
+  commentstyle      = \color{idcCodeComment}\itshape,
+  stringstyle       = \color{idcCodeString},
+  keywordstyle      = \color{idcCodeKeyword}\bfseries,
+  identifierstyle   = ,
+  numberstyle       = \ttfamily\fontsize{7.5}{9}\selectfont\color{idcGrey},
+  numbers           = none,
+  numbersep         = 7pt,
+  breaklines        = true,
+  breakatwhitespace = false,
+  postbreak         = \mbox{\textcolor{idcRed}{\ttfamily ↪}\space},
+  breakindent       = 0pt,
+  columns           = flexible,
+  keepspaces        = true,
+  showstringspaces  = false,
+  tabsize           = 2,
+  aboveskip         = 0pt,
+  belowskip         = 0pt,
+  xleftmargin       = 0pt,
+  xrightmargin      = 0pt,
+  resetmargins      = true,
+}
+
+% ---- Global line-number default (see \idcsetup{codenumbers=true}) -------------------------
+\newlength{\idc@codeleft}
+\setlength{\idc@codeleft}{9pt}
+\AtBeginDocument{%
+  \ifidc@codenumbers
+    \lstset{numbers=left}\setlength{\idc@codeleft}{26pt}%
+  \else
+    \lstset{numbers=none}\setlength{\idc@codeleft}{9pt}%
+  \fi}
+
+% `listing options' REPLACES the previous value, so options are appended with `add lopt'.
+\tcbset{add lopt/.code={\appto\kvtcb@listingoptions{,#1}}}
+
+% ---- Box style -------------------------------------------------------------------------
+\tcbset{
+  idc code/.style = {
+    enhanced, breakable, listing only, frame hidden, arc=0pt, outer arc=0pt, boxrule=0pt,
+    colback=idcCodeBg,
+    borderline = {0.75pt}{0pt}{idcBorder},
+    borderline west = {3pt}{0pt}{idcYellow},
+    left=\idc@codeleft, right=8pt, top=5pt, bottom=5pt,
+    before skip=8pt, after skip=11pt,
+    colbacktitle=idcBlack, coltitle=white,
+    fonttitle=\sffamily\bfseries\fontsize{8}{10}\selectfont,
+    toptitle=2pt, bottomtitle=2pt,
+    listing options={style=idc},
+    pad at break*=1mm,
+  },
+  linenos/.style   = {left=26pt, add lopt={numbers=left}},
+  nolinenos/.style = {left=9pt,  add lopt={numbers=none}},
+  idc dark/.style  = {
+    colback=idcTermBg, borderline={0.75pt}{0pt}{idcTermBg},
+    add lopt={basicstyle=\ttfamily\fontsize{9.4}{11.6}\selectfont\color{idcTermText},
+      commentstyle=\color{idcTermText!60!idcTermBg}\itshape, stringstyle=\color{idcTermText},
+      numberstyle=\ttfamily\fontsize{7.5}{9}\selectfont\color{idcTermText!60!idcTermBg}},
+  },
+}
+
+\NewTCBListing{idccode}  { m !O{} }{idc code, add lopt={language=#1}, #2}
+\NewTCBListing{idcbash}  { !O{} }{idc code, add lopt={language=idcbash},      #1}
+\NewTCBListing{idcyaml}  { !O{} }{idc code, add lopt={language=idcyaml},      #1}
+\NewTCBListing{idck8s}   { !O{} }{idc code, add lopt={language=idcyaml},      #1}
+\NewTCBListing{idcansible}{ !O{} }{idc code, add lopt={language=idcyaml},     #1}
+\NewTCBListing{idcjson}  { !O{} }{idc code, add lopt={language=idcjson},      #1}
+\NewTCBListing{idcdocker}{ !O{} }{idc code, add lopt={language=idcdocker},    #1}
+\NewTCBListing{idcterraform}{ !O{} }{idc code, add lopt={language=idcterraform}, #1}
+\NewTCBListing{idcjenkins}{ !O{} }{idc code, add lopt={language=idcgroovy},   #1}
+\NewTCBListing{idcsql}   { !O{} }{idc code, add lopt={language=idcsql},       #1}
+\NewTCBListing{idcoutput}{ !O{} }{idc code, title={\idcT{output}}, add lopt={language={}}, #1}
+\NewTCBListing{idclog}   { !O{} }{idc code, title={\idcT{log}}, add lopt={language=idclog}, #1}
+\NewTCBListing{idcterminal}{ !O{} }{idc code, idc dark, title={\idcT{terminal}},
+  add lopt={language=idcterminal}, #1}
+
+% Include an external file: \idcincludecode{yaml}{file}[options]
+\NewDocumentCommand{\idcincludecode}{ m m O{} }{%
+  \tcbinputlisting{idc code, add lopt={language=idc#1}, listing file={#2}, #3}}

@@ -1,0 +1,42 @@
+% =============================================================================
+%  config/packages.tex -- third-party packages loaded by indatacore.cls
+% -----------------------------------------------------------------------------
+%  Only stable, widely available packages (TeX Live >= 2022 / Overleaf).
+%  No package here needs -shell-escape.
+%  Add project-wide packages at the bottom (section "Project additions").
+% =============================================================================
+
+% ---- Fonts, colours, graphics -----------------------------------------------
+\RequirePackage{fontspec}           % OpenType/TrueType fonts (XeLaTeX / LuaLaTeX)
+\RequirePackage[table]{xcolor}      % colours (table option is harmless, helps legacy tabulars)
+\RequirePackage{graphicx}
+\RequirePackage[export]{adjustbox}  % "max width" so images can never overflow
+\RequirePackage{ragged2e}           % \RaggedRight with hyphenation
+
+% ---- Language -----------------------------------------------------------------
+\RequirePackage{polyglossia}        % French + English (no babel-french needed)
+
+% ---- Layout ---------------------------------------------------------------------
+\RequirePackage{fancyhdr}           % header / footer
+\RequirePackage{lastpage}           % "n / N" page numbers
+\RequirePackage{titlesec}           % section formatting
+\RequirePackage{needspace}          % keep headings with the text that follows
+\RequirePackage{tocloft}            % table of contents styling
+\RequirePackage{enumitem}           % lists
+\RequirePackage{caption}            % figure / table captions
+\RequirePackage{float}              % [H] placement for figures
+
+% ---- Tables, boxes, code ------------------------------------------------------
+\RequirePackage{tabularray}         % tables (X columns, zebra, page breaks)
+\RequirePackage[skins,breakable,listings]{tcolorbox} % admonitions + code blocks
+\RequirePackage{listings}           % syntax highlighting without shell-escape
+\RequirePackage{tikz}               % diagrams
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds,shapes.geometric,calc}
+
+% ---- Links / PDF metadata -----------------------------------------------------
+\RequirePackage{hyperref}
+\RequirePackage{bookmark}
+\RequirePackage{xurl}               % allows URLs to break anywhere
+
+% ---- Project additions ---------------------------------------------------------
+% \RequirePackage{...}

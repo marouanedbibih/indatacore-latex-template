@@ -1,0 +1,18 @@
+% =============================================================================
+%  11. Conclusion
+% =============================================================================
+\section{Conclusion}\label{sec:conclusion}
+
+The combination of Velero, CSI snapshots and an immutable S3 bucket gives the
+platform a repeatable and auditable backup service that meets the RPO and RTO
+targets of Table~\ref{tab:key-figures}. The side-by-side restoration mode makes
+recovery and testing safe, while in-place restoration remains available for
+emergencies under the controls described in Section~\ref{sec:restoration}.
+
+\subsection{Next steps}
+
+\begin{idcsteps}
+  \item Roll out the schedules to the remaining namespaces after review by the application owners.
+  \item Integrate the quarterly restoration test in the CI/CD pipeline (Jenkinsfile of Section~\ref{sec:backup-config}).
+  \item Review this document after each major Kubernetes or Velero upgrade.
+\end{idcsteps}

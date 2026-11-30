@@ -1,0 +1,17 @@
+% =============================================================================
+%  components/appendix.tex -- appendices
+% -----------------------------------------------------------------------------
+%  Reference layout: a numbered H1 "Annexes" followed by level-3 headings
+%  "Annexe A -- Title". Usage:
+%      \section{Appendices}
+%      \idcAppendix{Detailed architecture diagram}      % -> "Appendix A -- Detailed ..."
+%      \idcAppendix[app:diagram]{Detailed ...}          % with a label (\ref gives "A")
+% =============================================================================
+
+\newcounter{idcapp}
+\renewcommand{\theidcapp}{\Alph{idcapp}}
+\NewDocumentCommand{\idcAppendix}{ o m }{%
+  \refstepcounter{idcapp}%
+  \IfValueT{#1}{\label{#1}}%
+  \subsubsection*{\idcT{appendix}\ \theidcapp\ \textemdash\ #2}%
+  \addcontentsline{toc}{section}{\idcT{appendix}\ \theidcapp\ \textemdash\ #2}}

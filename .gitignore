@@ -1,0 +1,29 @@
+# LaTeX build products
+build/
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.xdv
+*.synctex.gz
+*.bbl
+*.blg
+*.bcf
+*.run.xml
+
+# Generated PDFs (publish releases elsewhere); keep the sample if you want it in Git:
+# !main.pdf
+*.pdf
+
+# Secrets / local files
+credentials*
+*.key
+*.pem
+.env
+.DS_Store
+*~
+*.listing

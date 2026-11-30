@@ -1,0 +1,47 @@
+% =============================================================================
+%  config/colors.tex -- InDataCore corporate colour palette
+% -----------------------------------------------------------------------------
+%  Every HEX value below was measured on the reference PDF (vector fills,
+%  strokes and text colours), NOT taken from an official brand guide.
+%  If InDataCore publishes an official palette, edit ONLY this file.
+% =============================================================================
+
+% ---- Core palette (measured on DAT_SkyID_v2.1.pdf) --------------------------
+\definecolor{idcBlack} {HTML}{000000}% table headers, H1/H2, H1 rule      RGB   0,   0,   0
+\definecolor{idcYellow}{HTML}{FFC000}% header rule, H3 accent bar         RGB 255, 192,   0
+\definecolor{idcRed}   {HTML}{C00000}% footer rule, cover rule, alerts    RGB 192,   0,   0
+\definecolor{idcBeige} {HTML}{F5F0E6}% zebra rows of tables               RGB 245, 240, 230
+\definecolor{idcBorder}{HTML}{BFBFBF}% table grid lines                   RGB 191, 191, 191
+\definecolor{idcText}  {HTML}{2C2C2C}% body text                          RGB  44,  44,  44
+\definecolor{idcInk}   {HTML}{1A1A1A}% page numbers, secondary body text  RGB  26,  26,  26
+\definecolor{idcGrey}  {HTML}{595959}% running header/footer text, captions RGB 89,  89,  89
+\definecolor{idcGreen} {HTML}{2E6B57}% level-3 headings (callout title)   RGB  46, 107,  87
+
+% ---- Logo colours (sampled from the logo bitmap; informative only) ---------
+\definecolor{idcLogoYellow}{HTML}{F3BE37}% "INDATA" wordmark
+\definecolor{idcLogoRed}   {HTML}{EC4C31}% "CORE" wordmark
+\definecolor{idcLogoGrey}  {HTML}{504848}% tagline
+
+% ---- Derived colours (NOT in the reference PDF; chosen for components) ------
+\colorlet{idcNoteBar}{idcGrey}
+\colorlet{idcNoteBg} {idcBlack!5!white}
+\colorlet{idcTipBar} {idcGreen}
+\colorlet{idcTipBg}  {idcGreen!9!white}
+\colorlet{idcWarnBar}{idcYellow}
+\colorlet{idcWarnBg} {idcYellow!14!white}
+\colorlet{idcCritBar}{idcRed}
+\colorlet{idcCritBg} {idcRed!7!white}
+
+% ---- Code blocks -------------------------------------------------------------
+\definecolor{idcCodeBg}      {HTML}{FAF8F3}% very light warm grey
+\definecolor{idcCodeKeyword} {HTML}{B00000}% keywords (a touch darker than idcRed for contrast)
+\definecolor{idcCodeString}  {HTML}{2E6B57}% strings = idcGreen
+\definecolor{idcCodeComment} {HTML}{6B6B6B}% comments
+\definecolor{idcCodeNumber}  {HTML}{8A5A00}% numbers / literals (dark gold, readable on light bg)
+\definecolor{idcCodeBuiltin} {HTML}{1A1A1A}% commands / builtins (bold)
+\definecolor{idcTermBg}      {HTML}{1A1A1A}% dark terminal background
+\definecolor{idcTermText}    {HTML}{F5F0E6}% dark terminal text
+\definecolor{idcTermPrompt}  {HTML}{FFC000}% terminal prompt
+
+% ---- Hyperlinks --------------------------------------------------------------
+\colorlet{idcLink}{idcGreen}

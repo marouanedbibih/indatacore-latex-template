@@ -1,0 +1,66 @@
+% =============================================================================
+%  components/tables.tex -- corporate tables (tabularray)
+% -----------------------------------------------------------------------------
+%  Look (reference): black header row with white bold centred text, beige zebra
+%  rows (first data row white), 0.75 pt #BFBFBF grid, 6 pt cell padding,
+%  text 10 pt. Tables are as wide as the text, break across pages and repeat
+%  their header row.
+%
+%    \begin{idctable}{colspec={X[1,l] X[2,l] Q[l,3cm]}}
+%      Header A & Header B & Header C \\
+%      a & b & c \\
+%    \end{idctable}
+%
+%  Use X columns (they share the remaining width and wrap) to avoid overflow.
+%  Dense table :  \begin{idctable}{colspec={...}, cells={font=\footnotesize}}
+%  Row text must be typed directly in the body (macros that expand to & or \\
+%  are not supported by tabularray; the template pre-expands its own).
+% =============================================================================
+
+% tabularray's own table captions/continuation texts are replaced by the
+% `caption' package so that tables and figures share one style.
+\SetTblrTemplate{caption}{empty}
+\SetTblrTemplate{capcont}{empty}
+\SetTblrTemplate{conthead}{empty}
+\SetTblrTemplate{contfoot}{empty}
+
+\NewTblrEnviron{idctable}
+\SetTblrOuter[idctable]{long, label=none, entry=none}
+\SetTblrInner[idctable]{
+  width     = \linewidth,
+  rowhead   = 1,
+  hlines    = {0.75pt, idcBorder},
+  vlines    = {0.75pt, idcBorder},
+  rowsep    = 2.8pt,
+  colsep    = 6pt,
+  cells     = {valign=m, halign=l, font=\small, fg=idcText},
+  row{odd}  = {bg=idcBeige},
+  row{1}    = {bg=idcBlack, fg=white, font=\small\bfseries, halign=c},
+}
+
+% Table caption (above the table). Usage:
+%     \idctablecaption{Namespaces of the cluster}{tab:namespaces}
+\newcommand{\idctablecaption}[2]{%
+  \par\begingroup\captionof{table}{#1}\label{#2}\endgroup\nopagebreak\par}
+
+% Row terminator used by every table that the template generates with \expanded.
+% (\RaggedRight redefines \\ as a non-protected macro, which \expanded would
+% expand; \unexpanded{\\} always yields the raw token tabularray is looking for.)
+\newcommand{\idc@endrow}{\unexpanded{\\}}
+
+% Glossary / reference documents / troubleshooting -----------------------------
+% The body is captured, then the whole table is built by one \expanded call.
+\NewDocumentEnvironment{idcglossary}{+b}{%
+  \expanded{\unexpanded{\begin{idctable}{colspec={Q[l,4cm] X[l]}}}%
+    \idcT{acronym} & \idcT{definition} \idc@endrow \unexpanded{#1}%
+    \unexpanded{\end{idctable}}}}{}
+
+\NewDocumentEnvironment{idcreferences}{+b}{%
+  \expanded{\unexpanded{\begin{idctable}{colspec={Q[c,1.5cm] X[2,l] X[1,l]}}}%
+    \idcT{refid} & \idcT{docname} & \idcT{source} \idc@endrow \unexpanded{#1}%
+    \unexpanded{\end{idctable}}}}{}
+
+\NewDocumentEnvironment{idctroubleshooting}{+b}{%
+  \expanded{\unexpanded{\begin{idctable}{colspec={X[2,l] X[3,l] X[4,l]}}}%
+    \idcT{symptom} & \idcT{cause} & \idcT{resolution} \idc@endrow \unexpanded{#1}%
+    \unexpanded{\end{idctable}}}}{}

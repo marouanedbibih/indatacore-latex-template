@@ -1,0 +1,34 @@
+% =============================================================================
+%  components/procedures.tex -- numbered steps and checklists
+% -----------------------------------------------------------------------------
+%      \begin{idcsteps}
+%        \item \textbf{Create the namespace.} Explanation...
+%              \begin{idcbash} ... \end{idcbash}
+%        \item ...
+%      \end{idcsteps}
+%
+%      \begin{idcchecklist}              % prerequisites / verification
+%        \item Cluster reachable with kubectl
+%        \item[\idcCheckOn] Already done
+%      \end{idcchecklist}
+%  Troubleshooting tables: see environment idctroubleshooting (tables.tex).
+% =============================================================================
+
+% (protected, so that enumitem's expansion of the label does not run TikZ)
+\NewDocumentCommand{\idc@stepnum}{m}{%
+  \tikz[baseline=(idc@stepnode.base)]\node[circle, fill=idcBlack, text=white, inner sep=0pt,
+    minimum size=15pt, font=\sffamily\bfseries\fontsize{8}{8}\selectfont](idc@stepnode){#1};}
+
+\newlist{idcsteps}{enumerate}{1}
+\setlist[idcsteps]{label=\idc@stepnum{\arabic*}, leftmargin=34pt, labelindent=0pt,
+  labelwidth=24pt, labelsep=10pt, align=left, itemsep=9pt, topsep=8pt}
+
+\newcommand{\idc@checkbox}[1]{%
+  \raisebox{-0.15ex}{\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.7pt}%
+    \fcolorbox{idcText}{white}{\rule{0pt}{0.8em}\rule{0pt}{0pt}\makebox[0.8em]{#1}}}}
+\newcommand{\idcCheckOff}{\idc@checkbox{}}
+\newcommand{\idcCheckOn}{\idc@checkbox{\color{idcGreen}\rule{0.5em}{0.5em}}}
+
+\newlist{idcchecklist}{itemize}{1}
+\setlist[idcchecklist]{label=\idcCheckOff, leftmargin=36pt, labelindent=18pt,
+  labelwidth=18pt, labelsep=0pt, align=left, itemsep=3pt}

@@ -1,0 +1,27 @@
+% =============================================================================
+%  Appendices
+% =============================================================================
+\clearpage
+\idcAppendix[app:commands]{Quick command reference}
+
+\begin{idcbash}
+velero backup get                              # list backups
+velero backup describe NAME --details          # backup details
+velero restore get                             # list restores
+velero schedule get                            # list schedules
+velero backup-location get                     # storage location status
+velero backup delete NAME --confirm            # delete a backup (platform team only)
+\end{idcbash}
+
+\idcAppendix[app:report]{Restoration test report template}
+
+\idctablecaption{Restoration test report}{tab:report}
+\begin{idctable}{colspec={X[1,l] X[2,l]}}
+  Field                   & Value \\
+  Date and operator       & \\
+  Backup used             & \\
+  Namespace restored      & \\
+  Restore duration        & \\
+  Data validation result  & \\
+  Anomalies               & \\
+\end{idctable}

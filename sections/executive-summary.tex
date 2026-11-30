@@ -1,0 +1,40 @@
+% =============================================================================
+%  1. Executive Summary
+% =============================================================================
+\section{Executive Summary}\label{sec:exec-summary}
+
+This procedure describes how to protect the persistent data of stateful
+workloads running on the \emph{Example Corp.} Kubernetes platform, and how to
+restore it after data loss, accidental deletion or a failed upgrade. It covers
+the complete life cycle: configuration of the backup tooling, scheduled and
+on-demand backup execution, restoration into the original or a new namespace,
+verification of the restored data, and troubleshooting.
+
+The solution is based on three open-source building blocks:
+
+\begin{itemize}
+  \item \textbf{Velero} orchestrates backups and restores of Kubernetes objects and volumes;
+  \item \textbf{CSI volume snapshots} provide crash-consistent, storage-side copies of every
+        PersistentVolume (PV) in seconds;
+  \item an \textbf{S3-compatible object store} keeps the backups outside the failure domain of the cluster.
+\end{itemize}
+
+\idctablecaption{Key figures of the backup service}{tab:key-figures}
+\begin{idctable}{colspec={X[2,l] X[1,c] X[3,l]}}
+  Indicator                      & Target      & Comment \\
+  Recovery Point Objective (RPO) & 24 h        & Daily schedule at 02:00 UTC; hourly for the \code{databases} tier \\
+  Recovery Time Objective (RTO)  & 2 h         & Measured on a 200~GiB volume during the last restoration test \\
+  Retention                      & 30 days     & Weekly copies kept 12 weeks, monthly copies 12 months \\
+  Backup success rate            & ≥ 99 % & Monitored through the Prometheus alert \code{VeleroBackupFailing} \\
+  Restoration test               & Quarterly   & Performed in an isolated namespace, see Section~\ref{sec:verification} \\
+\end{idctable}
+
+\begin{idcnote}
+  All names, addresses and credentials used in this document are fictional
+  examples. Replace them with the values of your environment before use.
+\end{idcnote}
+
+\begin{idccritical}[Decision required]
+  Restoring over an existing namespace overwrites live data. Section~\ref{sec:restoration}
+  therefore requires the written approval of the service owner before step~5.
+\end{idccritical}

@@ -1,0 +1,28 @@
+% =============================================================================
+%  Minimal English document: the smallest useful starting point.
+%  Build from the project root:   make examples
+% =============================================================================
+\documentclass{indatacore}
+
+\idcsetup{
+  title = {Deployment Guide}, doctype = {Technical Documentation},
+  reference = {IDC-DOC-0001}, version = {0.1}, created = {27 November 2026},
+  author = {Firstname LASTNAME}, status = {Draft}, confidentiality = internal,
+  approval = false, revisions = false, confstatement = false,
+}
+
+\begin{document}
+\idcFrontMatter
+
+\section{Introduction}
+Write your text here. Inline code looks like \code{kubectl get nodes}.
+
+\begin{idcbash}
+echo "Hello InDataCore"
+\end{idcbash}
+
+\begin{idcnote}
+  Copy \texttt{config/metadata.tex} and \texttt{main.tex} for a full document.
+\end{idcnote}
+
+\end{document}

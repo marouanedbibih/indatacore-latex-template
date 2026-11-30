@@ -1,0 +1,19 @@
+% =============================================================================
+%  components/revision-history.tex -- revision history table
+% -----------------------------------------------------------------------------
+%  \idcAddRevision{Date}{Version}{Author}{Sections}{Changes}
+%  Call it once per revision (usually in config/metadata.tex), oldest first.
+%  \idcRevisionTable prints the table (done by \idcFrontMatter).
+% =============================================================================
+
+\newcommand{\idc@revisionrows}{}
+\newcommand{\idcAddRevision}[5]{%
+  \gappto\idc@revisionrows{%
+    \unexpanded{#1} & \unexpanded{#2} & \unexpanded{#3} & \unexpanded{#4} & \unexpanded{#5} \idc@endrow}}
+
+\newcommand{\idcRevisionTable}{%
+  \expanded{\unexpanded{\begin{idctable}{colspec={X[75,l] X[55,l] X[85,l] X[85,l] X[168,l]}}}%
+    \unexpanded{\idcT{date}} & \unexpanded{\idcT{version}} & \unexpanded{\idcT{author}} &
+    \unexpanded{\idcT{chapters}} & \unexpanded{\idcT{changes}} \idc@endrow
+    \idc@revisionrows
+    \unexpanded{\end{idctable}}}}
